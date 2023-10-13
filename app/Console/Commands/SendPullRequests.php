@@ -39,7 +39,7 @@ class SendPullRequests extends Command
             }
             if ($project->domains) {
                 foreach ($project->domains as $domain) {
-                    http::post($domain, [
+                    http::post($domain['domain'], [
                         'secret_key' => $project->git_secret
                     ]);
                 }

@@ -90,7 +90,7 @@ class GithubDeployController extends Controller
      *
      * @param string $theme
      * @param string $url
-     * @return string
+     * @return void
      */
     private function sendTheme(string $theme, string $url): void
     {
@@ -168,8 +168,6 @@ class GithubDeployController extends Controller
      *
      * @param string $source
      * @param string $destination
-     * @param string $repository
-     * @param string $template
      * @return bool
      */
     private function zipTheme(string $source, string $destination):bool
