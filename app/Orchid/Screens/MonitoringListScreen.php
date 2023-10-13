@@ -9,6 +9,7 @@
     use Orchid\Screen\Actions\Button;
     use Orchid\Screen\Actions\DropDown;
     use Orchid\Screen\Actions\ModalToggle;
+    use Orchid\Screen\Components\Cells\DateTimeSplit;
     use Orchid\Screen\Fields\Input;
     use Orchid\Screen\TD;
     use Orchid\Support\Facades\Alert;
@@ -83,6 +84,9 @@
                     TD::make('url', 'Ссылка')
                         ->sort()
                         ->filter(Input::make()),
+                    TD::make('response_code', 'Код ответа'),
+                    TD::make('updated_at', 'Дата проверки')
+                        ->usingComponent(DateTimeSplit::class, upperFormat: 'Y-m-d', lowerFormat: 'H:i:s.uP'),
                     TD::make(__('Actions'))
                         ->align(TD::ALIGN_CENTER)
                         ->width('100px')

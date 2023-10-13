@@ -17,8 +17,6 @@
                 $table->id();
                 $table->string('name');
                 $table->string('url');
-                $table->string('response_code');
-                $table->string('response_status');
                 $table->timestamps();
             });
         }
