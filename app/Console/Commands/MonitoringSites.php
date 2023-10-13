@@ -53,7 +53,8 @@ class MonitoringSites extends Command
                     "URL_PREVIEW" => "N"
                 ]);
             }
-            $site->fill(['response_code' => $response?->status(), 'response_status' => $message])->save();
+            $response_status = isset($response) ? $response->status() : 'error';
+            $site->fill(['response_code' => $response_status, 'response_status' => $message])->save();
 
             $bar->advance();
         }
