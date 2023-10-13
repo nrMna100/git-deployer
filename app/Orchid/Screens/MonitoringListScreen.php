@@ -86,12 +86,12 @@
                         ->filter(Input::make()),
                     TD::make('response_code', 'Код ответа'),
                     TD::make('updated_at', 'Дата проверки')
-                        ->usingComponent(DateTimeSplit::class, upperFormat: 'Y-m-d', lowerFormat: 'H:i:s.uP'),
+                        ->usingComponent(DateTimeSplit::class, upperFormat: 'Y-m-d', lowerFormat: 'H:i:s'),
                     TD::make(__('Actions'))
                         ->align(TD::ALIGN_CENTER)
                         ->width('100px')
                         ->render(fn (Site $site) => DropDown::make()
-                            ->icon('options-vertical')
+                            ->icon('bi-three-dots-vertical')
                             ->list([
                                 Button::make(__('Delete'))
                                     ->icon('trash')
