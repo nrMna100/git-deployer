@@ -86,7 +86,12 @@
                         ->filter(Input::make()),
                     TD::make('response_code', 'Код ответа'),
                     TD::make('updated_at', 'Дата проверки')
-                        ->usingComponent(DateTimeSplit::class, upperFormat: 'Y-m-d', lowerFormat: 'H:i:s'),
+                        ->usingComponent(
+                            DateTimeSplit::class,
+                            upperFormat: 'Y-m-d',
+                            lowerFormat: 'H:i:s',
+                            timeZone: 'Europe/Moscow'
+                        ),
                     TD::make(__('Actions'))
                         ->align(TD::ALIGN_CENTER)
                         ->width('100px')
