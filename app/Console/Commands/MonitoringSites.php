@@ -40,20 +40,20 @@ class MonitoringSites extends Command
             $message = null;
 
             try {
-                Http::timeout(5)->get($site->url);
+                $response = Http::timeout(5)->get($site->url);
             } catch (RequestException $e) {
                 $message = $e->getMessage();
             }
 
             if ($message) {
-                $response = Http::post('https://mna100.bitrix24.ru/rest/18/r4wnb16z5yyh0bbf/im.message.add', [
+                Http::post('https://mna100.bitrix24.ru/rest/18/r4wnb16z5yyh0bbf/im.message.add', [
                     "DIALOG_ID"   => "chat1326",
                     "MESSAGE"     => $site->name . "\nТекст ошибки: ".$message,
                     "SYSTEM"      => "N",
                     "URL_PREVIEW" => "N"
                 ]);
-                $site->fill(['response_code' => $response->status(), 'response_status' => $message])->save();
             }
+            $site->fill(['response_code' => $response?->status(), 'response_status' => $message])->save();
 
             $bar->advance();
         }
