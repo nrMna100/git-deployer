@@ -84,7 +84,9 @@
                     TD::make('url', 'Ссылка')
                         ->sort()
                         ->filter(Input::make()),
-                    TD::make('response_code', 'Код ответа'),
+                    TD::make('response_code', 'Код ответа')
+                        ->sort()
+                        ->filter(Input::make()),
                     TD::make('updated_at', 'Дата проверки')
                         ->usingComponent(
                             DateTimeSplit::class,
