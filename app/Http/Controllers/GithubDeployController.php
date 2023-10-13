@@ -1,0 +1,227 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Project;
+use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use ZipArchive;
+
+class GithubDeployController extends Controller
+{
+    /**
+ * Process github request
+ *
+ * @param Request $request
+ * @return mixed
+ */
+    public function process(Request $request):mixed
+    {
+        $author       = $request->json('head_commit')['author']['name'];
+        $message      = $request->json('head_commit')['message'];
+        $repository   = $request->json('repository')['name'];
+        $branch       = $request->json('repository')['master_branch'];
+        $dev_mode     = strtolower(explode(' ', $message)[0]) == 'dev';
+        $output       = [];
+
+        $project = Project::where('repository', $repository)->first();
+
+        if ($project) {
+            $project_path = storage_path('app/projects/'.$repository);
+
+            if ( !is_dir($project_path) ) {
+                mkdir($project_path, 0777, true);
+                mkdir(storage_path('app/public/projects/'.$repository), 0777, true);
+                chdir($project_path);
+                exec('git init');
+                exec('git config remote.origin.url git@github.com:mna100/'.$repository.'.git');
+                exec('git config remote.origin.fetch +refs/heads/*:refs/remotes/origin/*');
+                exec('git config branch.master.remote origin');
+                exec('git config branch.master.merge refs/heads/'.$branch);
+                exec('git config user.email isvsergeev@ya.ru');
+                exec('git config user.name isvsergeev');
+            }
+            else {
+                chdir($project_path);
+            }
+
+            exec('git fetch origin');
+            exec('git reset --hard');
+            exec('git pull', $output);
+
+            $theme_dir = $project_path . '/wp-content/themes/' . $project->template;
+
+            if ( is_dir($theme_dir) ) {
+                chdir($theme_dir);
+
+                $theme_zip = storage_path('app/public/projects/' . $repository . '/template.zip');
+                if (file_exists($theme_zip)) {
+                    unlink($theme_zip);
+                }
+                $theme_zip = $this->zipTheme($theme_dir, $theme_zip);
+
+                if ($theme_zip) {
+                    $theme_link = 'https://deployer.mna100.ru/storage/projects/' . $repository . '/template.zip';
+
+                    if ($project->develop_domain) {
+                        $this->sendTheme($theme_link, $project->develop_domain . '/wp-content/themes/' . $project->template . '/inc/theme_updater.php');
+                    }
+
+                    if ($project->domains && !$dev_mode) {
+                        foreach ($project->domains as $domain) {
+                            $this->sendTheme($theme_link, $domain['domain'] . '/wp-content/themes/' . $project->template . '/inc/theme_updater.php');
+                        }
+                    }
+                }
+
+                $this->sendToBitrix24($message, $author, $repository, $branch, $output, $project->develop_domain, $project->domains);
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Send theme to project domains
+     *
+     * @param string $theme
+     * @param string $url
+     * @return string
+     */
+    private function sendTheme(string $theme, string $url): void
+    {
+        try {
+            http::post($url, [
+                'sender' => 'mna100',
+                'theme'  => $theme
+            ]);
+        } catch (Exception $e) {
+            $message = "[B]Ошибка при попытке отправить архив с темой[/B]";
+            $message .= "\nСсылка: [B]" . $url . "[/B]";
+            $message .= "\nТема: [B]" . $theme . "[/B]";
+            $message .= "\nТекст ошибки: [B]" . $e->getMessage() . "[/B]";
+
+            $this->sendToBitrix24($message);
+        }
+    }
+
+    /**
+     * Send message to bitrix
+     *
+     * @param $author
+     * @param $message
+     * @param $repository
+     * @param $dev_link
+     * @param $links
+     * @param $branch
+     * @param $output
+     * @return void
+     */
+    private function sendToBitrix24($message = null, $author = null, $repository = null, $branch = null, $output = null, $dev_link = null, $links = null): void
+    {
+        $url = 'https://mna100.bitrix24.ru/rest/18/r4wnb16z5yyh0bbf/im.message.add';
+        $text = null;
+
+        if ($repository) {
+            $text .= "Проект: [B]" . $repository . "[/B]";
+        }
+        if ($author) {
+            $text .= "\nАвтор: [B]" . $author . "[/B]";
+        }
+        if ($message) {
+            $text .= "\nКомментарий: " . $message;
+        }
+        if ($branch) {
+            $text .= "\nВетка: " . $branch;
+        }
+        if ($output && gettype($output) == 'array') {
+            $text .= "\nРезультат обработки: ";
+            foreach ($output as $txt) {
+                $text .= "\n " . $txt;
+            }
+        }
+        if ($dev_link) {
+            $text .= "\n[URL=" . $dev_link . "]Перейти на домен разработки[/URL]";
+        }
+        if ($links && gettype($links) == 'array') {
+            foreach ($links as $link) {
+                $text .= "\n[URL=" . $link['domain'] . "]Перейти на боевой домен " . $link['domain'] . "[/URL]";
+            }
+        }
+
+        if ($text) {
+            $response = http::post($url, [
+                'DIALOG_ID' => 'chat356',
+                'MESSAGE' => $text,
+                'SYSTEM' => 'N',
+                'URL_PREVIEW' => 'N'
+            ]);
+        }
+    }
+
+    /**
+     * Create template archive
+     *
+     * @param string $source
+     * @param string $destination
+     * @param string $repository
+     * @param string $template
+     * @return bool
+     */
+    private function zipTheme(string $source, string $destination):bool
+    {
+        if (!extension_loaded('zip') || !file_exists($source)) {
+            return false;
+        }
+
+        $zip = new ZipArchive();
+        if (!$zip->open($destination, ZIPARCHIVE::CREATE)) return false;
+
+        $source = str_replace('\\', DIRECTORY_SEPARATOR, realpath($source));
+        $source = str_replace('/', DIRECTORY_SEPARATOR, $source);
+
+        if (is_dir($source) === true) {
+            $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($source),
+                RecursiveIteratorIterator::SELF_FIRST);
+
+            foreach ($files as $file) {
+                $file = str_replace('\\', DIRECTORY_SEPARATOR, $file);
+                $file = str_replace('/', DIRECTORY_SEPARATOR, $file);
+
+                if ($file == '.' || $file == '..' || empty($file) || $file == DIRECTORY_SEPARATOR) continue;
+                if ( in_array(substr($file, strrpos($file, DIRECTORY_SEPARATOR) + 1), array('.', '..', 'node')) ) continue;
+
+                $file = realpath($file);
+                $file = str_replace('\\', DIRECTORY_SEPARATOR, $file);
+                $file = str_replace('/', DIRECTORY_SEPARATOR, $file);
+
+                if ( is_dir($file) === true ) {
+                    $d = str_replace($source . DIRECTORY_SEPARATOR, '', $file);
+
+                    if (empty($d)) continue;
+
+                    $zip->addEmptyDir($d);
+                }
+                elseif ( is_file($file) === true ) {
+                    $zip->addFromString(
+                        str_replace(
+                            $source . DIRECTORY_SEPARATOR,
+                            '',
+                            $file
+                        ),
+                        file_get_contents($file)
+                    );
+                }
+            }
+        }
+        elseif (is_file($source) === true) {
+            $zip->addFromString(basename($source), file_get_contents($source));
+        }
+
+        return $zip->close();
+    }
+}
