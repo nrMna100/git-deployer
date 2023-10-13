@@ -91,7 +91,7 @@
                         ->align(TD::ALIGN_CENTER)
                         ->width('100px')
                         ->render(fn (Site $site) => DropDown::make()
-                            ->icon('bi-three-dots-vertical')
+                            ->icon('bi.three-dots-vertical')
                             ->list([
                                 Button::make(__('Delete'))
                                     ->icon('trash')
