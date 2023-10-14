@@ -131,8 +131,8 @@
          * @param Site $site
          * @return RedirectResponse
          */
-        public function removeSite(Site $site) {
-            $site->delete();
+        public function removeSite(Site $site, Request $request) {
+            $site->find($request->id)->delete();
 
             Alert::info('Cайт успешно удалён.');
 
