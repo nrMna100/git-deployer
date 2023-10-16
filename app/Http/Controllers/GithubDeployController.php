@@ -65,7 +65,7 @@ class GithubDeployController extends Controller
                 $theme_zip = $this->zipTheme($theme_dir, $theme_zip);
 
                 if ($theme_zip) {
-                    $theme_link = 'https://deployer.mna100.ru/storage/projects/' . $repository . '/template.zip';
+                    $theme_link = 'https://dev.leadgets.ru/storage/projects/' . $repository . '/template.zip';
 
                     if ($project->develop_domain) {
                         $this->sendTheme($theme_link, $project->develop_domain . '/wp-content/themes/' . $project->template . '/inc/theme_updater.php');
