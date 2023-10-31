@@ -32,18 +32,53 @@ class SendPullRequests extends Command
             ->get();
 
         foreach ($projects as $project) {
+            $response = null;
+
             if ($project->develop_domain) {
-                http::get($project->git_pull_url, [
+                $response = http::get($project->git_pull_url, [
                     'secret_key' => $project->git_secret
                 ]);
+                if ($response->json('status')) {
+                    $this->send_message_to_bitrix24(
+                        $project->develop_domain,
+                        $response->json('status'),
+                        $response->json('message')
+                    );
+                }
             }
             if ($project->domains) {
                 foreach ($project->domains as $domain) {
-                    http::get($domain['domain'], [
+                    $response = http::get($domain['domain'], [
                         'secret_key' => $project->git_secret
                     ]);
+                    if ($response->json('status')) {
+                        $this->send_message_to_bitrix24(
+                            $project->develop_domain,
+                            $response->json('status'),
+                            $response->json('message')
+                        );
+                    }
                 }
             }
         }
+    }
+
+    /**
+     * @param string $domain
+     * @param string $status
+     * @param string|null $text
+     * @return void
+     */
+    private function send_message_to_bitrix24(string $domain, string $status, string $text = null) {
+        $message = "Домен: {$domain}.";
+        $message .= "\nСтатус деплоя: {$status}.";
+        if ($text) $message .= "\nТекст: {$text}.";
+
+        Http::post('https://mna100.bitrix24.ru/rest/18/r4wnb16z5yyh0bbf/im.message.add', [
+            "DIALOG_ID"   => "chat356",
+            "MESSAGE"     => $message,
+            "SYSTEM"      => "N",
+            "URL_PREVIEW" => "N"
+        ]);
     }
 }
