@@ -4,7 +4,9 @@ namespace App\Console\Commands;
 
 use App\Helpers\TelegramHelper;
 use App\Models\Site;
-use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\Client;
+use GuzzleHttp\Exception\GuzzleException;
+use GuzzleHttp\Exception\TransferException;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
 
@@ -27,8 +29,9 @@ class MonitoringSites extends Command
     /**
      * Execute the console command.
      *
+     * @throws GuzzleException
      */
-    public function handle()
+    public function handle(): void
     {
         $sites = Site::all();
 
@@ -37,43 +40,49 @@ class MonitoringSites extends Command
         $bar->start();
 
         foreach ($sites as $site) {
-            $message = null;
-
+            $client = new Client();
             try {
-                $response = Http::timeout(5)->get($site->url);
-
-                if ($response->status() > 200) {
-                    $message = "Код ответа: " . $response->status();
-                }
-                $site->fill([
-                    'response_code' => $response->status() ?? 'Error'
-                ])->save();
-            } catch (RequestException $e) {
-                $message = $e->getMessage();
-            }
-
-            if ($message) {
-                Http::post('https://mna100.bitrix24.ru/rest/18/r4wnb16z5yyh0bbf/im.message.add', [
-                    "DIALOG_ID"   => "chat1326",
-                    "MESSAGE"     => $site->name . "\nТекст ошибки: ".$message,
-                    "SYSTEM"      => "N",
-                    "URL_PREVIEW" => "N"
+                $response = $client->request('GET', 'https://mebelfaraon-msk.ru', [
+                    'timeout' => 5
                 ]);
 
+                $site->fill([
+                    'response_code' => $response->getStatusCode()
+                ])->save();
                 if ($site->telegram_id) {
                     $telegram_message = "*Ошибка!*";
                     $telegram_message .= "\n*Название сайта: *" . TelegramHelper::escapeMarkdownV2($site->name);
-                    $telegram_message .= "\n*Проверяемый ULR: *" . TelegramHelper::escapeMarkdownV2($site->url);
-                    $telegram_message .= "\n*Текст ошибки:* " . TelegramHelper::escapeMarkdownV2($message);
+                    $telegram_message .= "\n*Проверяемый URL: *" . TelegramHelper::escapeMarkdownV2($site->url);
+                    $telegram_message .= "\n*Код ответа: *" . TelegramHelper::escapeMarkdownV2($response->getStatusCode());
+
+                    TelegramHelper::sendMessage($site->telegram_id, $telegram_message);
+                }
+            } catch (TransferException $e) {
+
+                Http::post('https://mna100.bitrix24.ru/rest/18/r4wnb16z5yyh0bbf/im.message.add', [
+                    "DIALOG_ID"   => "chat1326",
+                    "MESSAGE"     => $site->name . "\nТекст ошибки: ".$e->getMessage(),
+                    "SYSTEM"      => "N",
+                    "URL_PREVIEW" => "N"
+                ]);
+                if ($site->telegram_id) {
+                    $telegram_message = "*Ошибка!*";
+                    $telegram_message .= "\n*Название сайта: *" . TelegramHelper::escapeMarkdownV2($site->name);
+                    $telegram_message .= "\n*Проверяемый URL: *" . TelegramHelper::escapeMarkdownV2($site->url);
+                    $telegram_message .= "\n*Текст ошибки:* " . TelegramHelper::escapeMarkdownV2($e->getMessage());
 
                     TelegramHelper::sendMessage($site->telegram_id, $telegram_message);
                 }
             }
 
-
             $bar->advance();
         }
 
         $bar->finish();
+    }
+
+    public function sendMessageToBitrix(string $site_name, string $message):void
+    {
+
     }
 }
