@@ -41,6 +41,10 @@ class MonitoringSites extends Command
 
             try {
                 $response = Http::timeout(5)->get($site->url);
+
+                if ($response->status() > 200) {
+                    $message = "Код ответа: " . $response->status();
+                }
             } catch (RequestException $e) {
                 $message = $e->getMessage();
             }
