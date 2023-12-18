@@ -45,6 +45,9 @@ class MonitoringSites extends Command
                 if ($response->status() > 200) {
                     $message = "Код ответа: " . $response->status();
                 }
+                $site->fill([
+                    'response_code' => $response->status()
+                ])->save();
             } catch (RequestException $e) {
                 $message = $e->getMessage();
             }
@@ -66,8 +69,7 @@ class MonitoringSites extends Command
                     TelegramHelper::sendMessage($site->telegram_id, $telegram_message);
                 }
             }
-            $response_status = isset($response) ? $response->status() : 'error';
-            $site->fill(['response_code' => $response_status, 'response_status' => $message])->save();
+
 
             $bar->advance();
         }
