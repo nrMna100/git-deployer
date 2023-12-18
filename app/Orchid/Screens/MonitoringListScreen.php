@@ -117,6 +117,13 @@
                         ->render(fn (Site $site) => DropDown::make()
                             ->icon('bi.three-dots-vertical')
                             ->list([
+                                ModalToggle::make(__('Edit'))
+                                    ->modal('createOrUpdateSite')
+                                    ->method('createOrUpdateSite')
+                                    ->parameters([
+                                        'id' => $site->id
+                                    ])
+                                    ->icon('pencil'),
                                 Button::make(__('Delete'))
                                     ->icon('trash')
                                     ->method('removeSite', [
