@@ -76,7 +76,7 @@
                             ->title('Ссылка')
                             ->type('url')
                             ->required(),
-                        Input::make('site.url')
+                        Input::make('site.telegram_id')
                             ->title('ID телеграм канала')
                             ->type('text'),
                     ]),
