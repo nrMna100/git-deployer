@@ -46,7 +46,7 @@ class MonitoringSites extends Command
                     $message = "Код ответа: " . $response->status();
                 }
                 $site->fill([
-                    'response_code' => $response->status()
+                    'response_code' => $response->status() ?? 'Error'
                 ])->save();
             } catch (RequestException $e) {
                 $message = $e->getMessage();
