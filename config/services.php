@@ -31,4 +31,8 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'telegram' => [
+        'leadgets_monitoring_token' => env('LEADGETS_MONITORING_TOKEN')
+    ]
+
 ];

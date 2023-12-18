@@ -61,6 +61,7 @@
          * The screen's layout elements.
          *
          * @return iterable
+         * @throws \ReflectionException
          */
         public function layout(): iterable
         {
@@ -75,6 +76,9 @@
                             ->title('Ссылка')
                             ->type('url')
                             ->required(),
+                        Input::make('site.url')
+                            ->title('ID телеграм канала')
+                            ->type('text'),
                     ]),
                 ])->title('Добавление сайта'),
                 Layout::table('sites', [
@@ -82,6 +86,9 @@
                         ->sort()
                         ->filter(Input::make()),
                     TD::make('url', 'Ссылка')
+                        ->sort()
+                        ->filter(Input::make()),
+                    TD::make('telegram_id', 'ID телеграм канала')
                         ->sort()
                         ->filter(Input::make()),
                     TD::make('response_code', 'Код ответа')

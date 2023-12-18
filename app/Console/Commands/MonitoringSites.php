@@ -2,10 +2,10 @@
 
 namespace App\Console\Commands;
 
+use App\Helpers\TelegramHelper;
 use App\Models\Site;
 use GuzzleHttp\Exception\RequestException;
 use Illuminate\Console\Command;
-use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 
 class MonitoringSites extends Command
@@ -52,6 +52,15 @@ class MonitoringSites extends Command
                     "SYSTEM"      => "N",
                     "URL_PREVIEW" => "N"
                 ]);
+
+                if ($site->telegram_id) {
+                    $telegram_message = "*Ошибка!*";
+                    $telegram_message .= "\n*Название сайта: *" . TelegramHelper::escapeMarkdownV2($site->name);
+                    $telegram_message .= "\n*Проверяемый ULR: *" . TelegramHelper::escapeMarkdownV2($site->url);
+                    $telegram_message .= "\n*Текст ошибки:* " . TelegramHelper::escapeMarkdownV2($message);
+
+                    TelegramHelper::sendMessage($site->telegram_id, $telegram_message);
+                }
             }
             $response_status = isset($response) ? $response->status() : 'error';
             $site->fill(['response_code' => $response_status, 'response_status' => $message])->save();

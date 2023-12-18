@@ -17,6 +17,7 @@
         protected $fillable = [
             'name',
             'url',
+            'telegram_id',
             'response_code',
             'response_status'
         ];
@@ -41,6 +42,7 @@
         protected $allowedFilters = [
             'name' => Where::class,
             'url' => Where::class,
+            'telegram_id' => Where::class,
             'response_code' => Where::class,
             'response_status' => Where::class,
         ];
