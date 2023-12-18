@@ -42,10 +42,9 @@ class MonitoringSites extends Command
         foreach ($sites as $site) {
             $client = new Client();
             try {
-                $response = $client->request('GET', 'https://mebelfaraon-msk.ru', [
+                $response = $client->request('GET', $site->url, [
                     'timeout' => 5
                 ]);
-
                 $site->fill([
                     'response_code' => $response->getStatusCode()
                 ])->save();
@@ -79,10 +78,5 @@ class MonitoringSites extends Command
         }
 
         $bar->finish();
-    }
-
-    public function sendMessageToBitrix(string $site_name, string $message):void
-    {
-
     }
 }
