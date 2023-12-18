@@ -15,6 +15,7 @@
     use Orchid\Support\Facades\Alert;
     use Orchid\Support\Facades\Layout;
     use Orchid\Screen\Screen;
+    use ReflectionException;
 
     class MonitoringListScreen extends Screen
     {
@@ -51,8 +52,8 @@
         {
             return [
                 ModalToggle::make('Добавить сайт')
-                    ->modal('addSiteModal')
-                    ->method('createSite')
+                    ->modal('createOrUpdateSite')
+                    ->method('createOrUpdateSite')
                     ->icon('plus'),
             ];
         }
@@ -61,12 +62,12 @@
          * The screen's layout elements.
          *
          * @return iterable
-         * @throws \ReflectionException
+         * @throws ReflectionException
          */
         public function layout(): iterable
         {
             return [
-                Layout::modal('addSiteModal', [
+                Layout::modal('createOrUpdateSite', [
                     Layout::rows([
                         Input::make('site.name')
                             ->title('Название')
@@ -80,11 +81,20 @@
                             ->title('ID телеграм канала')
                             ->type('text'),
                     ]),
-                ])->title('Добавление сайта'),
+                ])
+                    ->async('asyncGetSite')
+                    ->title('Добавление сайта'),
                 Layout::table('sites', [
                     TD::make('name', 'Название')
                         ->sort()
-                        ->filter(Input::make()),
+                        ->filter(Input::make())->render(function ($site) {
+                            return ModalToggle::make($site->name)
+                                ->modal('createOrUpdateSite')
+                                ->method('createOrUpdateSite')
+                                ->parameters([
+                                    'id' => $site->id
+                                ]);
+                        }),
                     TD::make('url', 'Ссылка')
                         ->sort()
                         ->filter(Input::make()),
@@ -117,15 +127,21 @@
             ];
         }
 
+        public function asyncGetSite(Request $request) {
+            return [
+                'site' => Site::find($request->id)
+            ];
+        }
+
         /**
          * Create site
          *
-         * @param Site $site
          * @param Request $request
          * @return RedirectResponse
          */
-        public function createSite(Site $site, Request $request) {
-            $site->fill($request->get('site'))->save();
+        public function createOrUpdateSite(Request $request) {
+            $site = Site::where('id', $request->id)->firstOrNew();
+            $site->fill($request->site)->save();
 
             Alert::info('Новый сайт успешно добавлен.');
 
@@ -136,6 +152,7 @@
          * Remove site
          *
          * @param Site $site
+         * @param Request $request
          * @return RedirectResponse
          */
         public function removeSite(Site $site, Request $request) {
