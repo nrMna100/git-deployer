@@ -59,7 +59,7 @@ class MonitoringSites extends Command
             } catch (TransferException $e) {
                 Http::post('https://mna100.bitrix24.ru/rest/18/r4wnb16z5yyh0bbf/im.message.add', [
                     "DIALOG_ID"   => "chat1326",
-                    "MESSAGE"     => $site->name . "\nТекст ошибки: ".$e->getMessage(),
+                    "MESSAGE"     => $site->name . "\nТекст ошибки: ".explode('response', $e->getMessage())[0],
                     "SYSTEM"      => "N",
                     "URL_PREVIEW" => "N"
                 ]);
