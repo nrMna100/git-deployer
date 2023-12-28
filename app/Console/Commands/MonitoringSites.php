@@ -9,6 +9,7 @@ use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\Exception\TransferException;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class MonitoringSites extends Command
 {
@@ -69,7 +70,9 @@ class MonitoringSites extends Command
                     $telegram_message .= "\nПроверяемый URL: " . TelegramHelper::escapeMarkdownV2($site->url);
                     $telegram_message .= "\nТекст ошибки: " . TelegramHelper::escapeMarkdownV2(explode('response', $e->getMessage())[0]);
 
-                    TelegramHelper::sendMessage($site->telegram_id, $telegram_message);
+                    $response = TelegramHelper::sendMessage($site->telegram_id, $telegram_message);
+
+                    Log::info('Monitoring send message status', $response);
                 }
             }
 
