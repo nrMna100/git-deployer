@@ -57,7 +57,6 @@ class MonitoringSites extends Command
                     TelegramHelper::sendMessage($site->telegram_id, $telegram_message);
                 }
             } catch (TransferException $e) {
-
                 Http::post('https://mna100.bitrix24.ru/rest/18/r4wnb16z5yyh0bbf/im.message.add', [
                     "DIALOG_ID"   => "chat1326",
                     "MESSAGE"     => $site->name . "\nТекст ошибки: ".$e->getMessage(),
@@ -65,10 +64,10 @@ class MonitoringSites extends Command
                     "URL_PREVIEW" => "N"
                 ]);
                 if ($site->telegram_id) {
-                    $telegram_message = "*Ошибка!*";
-                    $telegram_message .= "\n*Название сайта: *" . TelegramHelper::escapeMarkdownV2($site->name);
-                    $telegram_message .= "\n*Проверяемый URL: *" . TelegramHelper::escapeMarkdownV2($site->url);
-                    $telegram_message .= "\n*Текст ошибки:* " . TelegramHelper::escapeMarkdownV2($e->getMessage());
+                    $telegram_message = "Ошибка!";
+                    $telegram_message .= "\nНазвание сайта: " . TelegramHelper::escapeMarkdownV2($site->name);
+                    $telegram_message .= "\nПроверяемый URL: " . TelegramHelper::escapeMarkdownV2($site->url);
+                    $telegram_message .= "\nТекст ошибки: " . TelegramHelper::escapeMarkdownV2(explode('response', $e->getMessage())[0]);
 
                     TelegramHelper::sendMessage($site->telegram_id, $telegram_message);
                 }
