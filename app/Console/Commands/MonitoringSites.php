@@ -65,14 +65,12 @@ class MonitoringSites extends Command
                     "URL_PREVIEW" => "N"
                 ]);
                 if ($site->telegram_id) {
-                    $telegram_message = "Ошибка!";
+                    $telegram_message = "*Ошибка*";
                     $telegram_message .= "\nНазвание сайта: " . TelegramHelper::escapeMarkdownV2($site->name);
                     $telegram_message .= "\nПроверяемый URL: " . TelegramHelper::escapeMarkdownV2($site->url);
                     $telegram_message .= "\nТекст ошибки: " . TelegramHelper::escapeMarkdownV2(explode('response', $e->getMessage())[0]);
 
                     $response = TelegramHelper::sendMessage($site->telegram_id, $telegram_message);
-
-                    Log::info('Monitoring send message status', $response);
                 }
             }
 
