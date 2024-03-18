@@ -58,14 +58,14 @@ class GithubDeployController extends Controller
             if ( is_dir($theme_dir) ) {
                 chdir($theme_dir);
 
-                $theme_zip = storage_path('app/public/projects/' . $repository . '/template.zip');
+                $theme_zip = storage_path('app/public/projects/' . $repository . '/theme.zip');
                 if (file_exists($theme_zip)) {
                     unlink($theme_zip);
                 }
                 $theme_zip = $this->zipTheme($theme_dir, $theme_zip);
 
                 if ($theme_zip) {
-                    $theme_link = 'https://dev.leadgets.ru/storage/projects/' . $repository . '/template.zip';
+                    $theme_link = 'https://dev.leadgets.ru/storage/projects/' . $repository . '/theme.zip';
 
                     if ($project->develop_domain) {
                         $this->sendTheme($theme_link, $project->develop_domain . '/wp-content/themes/' . $project->template . '/inc/theme_updater.php');
