@@ -40,7 +40,7 @@ class SendPullRequests extends Command
                 ]);
                 if ($response->json('status')) {
                     $this->send_message_to_bitrix24(
-                        $project->develop_domain,
+                        $project->git_pull_url,
                         $response->json('status'),
                         $response->json('message')
                     );
@@ -68,13 +68,16 @@ class SendPullRequests extends Command
     /**
      * @param string $domain
      * @param string $status
-     * @param string|null $text
+     * @param string|array|null $text
      * @return void
      */
-    private function send_message_to_bitrix24(string $domain, string $status, string $text = null) {
+    private function send_message_to_bitrix24(string $domain, string $status, string|array $text = null):void {
         $message = "Домен: {$domain}.";
         $message .= "\nСтатус деплоя: {$status}.";
-        if ($text) $message .= "\nТекст: {$text}.";
+        if ($text) {
+            if (is_array($text)) $text = implode("\n", $text);
+            $message .= "\nТекст: \n{$text}";
+        }
 
         Http::post('https://mna100.bitrix24.ru/rest/18/r4wnb16z5yyh0bbf/im.message.add', [
             "DIALOG_ID"   => "chat356",
