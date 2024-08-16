@@ -54,7 +54,7 @@ class SendPullRequests extends Command
                         ]);
                         if ($response->json('status')) {
                             $this->send_message_to_bitrix24(
-                                $project->develop_domain,
+                                $domain['domain'],
                                 $response->json('status'),
                                 $response->json('message')
                             );
