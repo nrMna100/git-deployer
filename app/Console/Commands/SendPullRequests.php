@@ -35,12 +35,12 @@ class SendPullRequests extends Command
             $response = null;
 
             if ($project->develop_domain && $project->git_pull_url) {
-                $response = http::get($project->git_pull_url, [
+                $response = http::withoutVerifying()->get($project->develop_domain, [
                     'secret_key' => $project->git_secret
                 ]);
                 if ($response->json('status')) {
                     $this->send_message_to_bitrix24(
-                        $project->git_pull_url,
+                        $project->develop_domain,
                         $response->json('status'),
                         $response->json('message')
                     );
@@ -49,7 +49,7 @@ class SendPullRequests extends Command
             if ($project->domains) {
                 foreach ($project->domains as $domain) {
                     if (isset($domain['domain']) && $domain['domain']) {
-                        $response = http::get($domain['domain'], [
+                        $response = http::withoutVerifying()->get($domain['domain'], [
                             'secret_key' => $project->git_secret
                         ]);
                         if ($response->json('status')) {
