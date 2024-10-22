@@ -45,7 +45,7 @@ class MonitoringSites extends Command
                     if ($response->failed()) {
                         Http::post('https://mna100.bitrix24.ru/rest/18/r4wnb16z5yyh0bbf/im.message.add', [
                             "DIALOG_ID" => "chat1326",
-                            "MESSAGE" => $site->name . "\nКод ответа: " . $response->status(),
+                            "MESSAGE" => $site->name . "\nКод ответа: " . $response->status() . "\nСсылка: " . $site->url,
                             "SYSTEM" => "N",
                             "URL_PREVIEW" => "N"
                         ]);
