@@ -4,12 +4,9 @@ namespace App\Console\Commands;
 
 use App\Helpers\TelegramHelper;
 use App\Models\Site;
-use GuzzleHttp\Client;
-use GuzzleHttp\Exception\GuzzleException;
-use GuzzleHttp\Exception\TransferException;
 use Illuminate\Console\Command;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 
 class MonitoringSites extends Command
 {
@@ -42,6 +39,43 @@ class MonitoringSites extends Command
 
         foreach ($sites as $site) {
             if (isset($site->url) && is_string($site->url)) {
+
+                try {
+                    $response = Http::timeout(5)->get($site->url);
+                    if ($response->failed()) {
+                        Http::post('https://mna100.bitrix24.ru/rest/18/r4wnb16z5yyh0bbf/im.message.add', [
+                            "DIALOG_ID" => "chat1326",
+                            "MESSAGE" => $site->name . "\nКод ответа: " . $response->status(),
+                            "SYSTEM" => "N",
+                            "URL_PREVIEW" => "N"
+                        ]);
+                        if ($site->telegram_id) {
+                            $telegram_message = "*Ошибка*";
+                            $telegram_message .= "\nНазвание сайта: " . TelegramHelper::escapeMarkdownV2($site->name);
+                            $telegram_message .= "\nПроверяемый URL: " . TelegramHelper::escapeMarkdownV2($site->url);
+                            $telegram_message .= "\nКод ответа: " . TelegramHelper::escapeMarkdownV2($response->status());
+
+                            TelegramHelper::sendMessage($site->telegram_id, $telegram_message);
+                        }
+                    }
+                } catch (ConnectionException $exception) {
+                    Http::post('https://mna100.bitrix24.ru/rest/18/r4wnb16z5yyh0bbf/im.message.add', [
+                        "DIALOG_ID" => "chat1326",
+                        "MESSAGE" => $site->name . "\nПревышено время ожидания ответа. \n" . $exception->getMessage(),
+                        "SYSTEM" => "N",
+                        "URL_PREVIEW" => "N"
+                    ]);
+                    if ($site->telegram_id) {
+                        $telegram_message = "*Ошибка*";
+                        $telegram_message .= "\nНазвание сайта: " . TelegramHelper::escapeMarkdownV2($site->name);
+                        $telegram_message .= "\nПроверяемый URL: " . TelegramHelper::escapeMarkdownV2($site->url);
+                        $telegram_message .= "\nПроблема: Превышено время ожидания. " . $exception->getMessage();
+
+                        TelegramHelper::sendMessage($site->telegram_id, $telegram_message);
+                    }
+                }
+
+                /*
                 $client = new Client();
                 try {
                     $response = $client->request('GET', $site->url, [
@@ -74,6 +108,7 @@ class MonitoringSites extends Command
                         $response = TelegramHelper::sendMessage($site->telegram_id, $telegram_message);
                     }
                 }
+                */
             }
 
             $bar->advance();
