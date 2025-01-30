@@ -31,7 +31,7 @@ class MonitoringSites extends Command
      */
     public function handle(): void
     {
-        $sites = Site::all();
+        $sites = Site::where('active', true)->get();
 
         $bar = $this->output->createProgressBar(count($sites));
 
