@@ -91,7 +91,8 @@
                     ->title('Добавление сайта'),
                 Layout::table('sites', [
                     TD::make('active', 'Активность')
-                        ->usingComponent(Boolean::class),
+                        ->usingComponent(Boolean::class)
+                        ->width(100),
                     TD::make('name', 'Название')
                         ->sort()
                         ->filter(Input::make())->render(function ($site) {
