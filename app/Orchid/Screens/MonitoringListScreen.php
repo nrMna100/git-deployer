@@ -9,6 +9,7 @@
     use Orchid\Screen\Actions\Button;
     use Orchid\Screen\Actions\DropDown;
     use Orchid\Screen\Actions\ModalToggle;
+    use Orchid\Screen\Components\Cells\Boolean;
     use Orchid\Screen\Components\Cells\DateTimeSplit;
     use Orchid\Screen\Fields\Input;
     use Orchid\Screen\Fields\Switcher;
@@ -89,6 +90,8 @@
                     ->async('asyncGetSite')
                     ->title('Добавление сайта'),
                 Layout::table('sites', [
+                    TD::make('active', 'Активность')
+                        ->usingComponent(Boolean::class),
                     TD::make('name', 'Название')
                         ->sort()
                         ->filter(Input::make())->render(function ($site) {
