@@ -19,7 +19,12 @@
             'url',
             'telegram_id',
             'response_code',
-            'response_status'
+            'response_status',
+            'active'
+        ];
+
+        protected $casts = [
+            'active' => 'boolean'
         ];
 
         /**

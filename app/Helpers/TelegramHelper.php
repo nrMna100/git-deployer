@@ -65,8 +65,7 @@
         /**
          * Send telegram message
          *
-         * @param string $token
-         * @param string $chat_id
+         * @param string $telegram_chat_id
          * @param string $message
          * @return array
          */

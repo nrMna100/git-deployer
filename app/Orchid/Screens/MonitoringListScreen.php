@@ -11,6 +11,7 @@
     use Orchid\Screen\Actions\ModalToggle;
     use Orchid\Screen\Components\Cells\DateTimeSplit;
     use Orchid\Screen\Fields\Input;
+    use Orchid\Screen\Fields\Switcher;
     use Orchid\Screen\TD;
     use Orchid\Support\Facades\Alert;
     use Orchid\Support\Facades\Layout;
@@ -69,6 +70,9 @@
             return [
                 Layout::modal('createOrUpdateSite', [
                     Layout::rows([
+                        Switcher::make('site.active')
+                            ->title('Активность сайта')
+                            ->sendTrueOrFalse(),
                         Input::make('site.name')
                             ->title('Название')
                             ->type('text')
