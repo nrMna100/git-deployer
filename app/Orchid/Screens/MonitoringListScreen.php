@@ -158,7 +158,9 @@
             $site = Site::where('id', $request->id)->firstOrNew();
             $site->fill($request->site)->save();
 
-            Alert::info('Новый сайт успешно добавлен.');
+            $message = 'Новый сайт успешно ';
+            $message .= $request->id ? ' обновлён' : ' добавлен';
+            Alert::success($message);
 
             return redirect()->route('platform.monitoring');
         }
