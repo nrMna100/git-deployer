@@ -41,7 +41,7 @@ class MonitoringSites extends Command
             if (isset($site->url) && is_string($site->url)) {
 
                 try {
-                    $response = Http::withOptions(['verify' => false])->timeout(5)->head($site->url);
+                    $response = Http::withOptions(['verify' => false])->timeout(5)->get($site->url);
                     if ($response->failed()) {
                         Http::post('https://mna100.bitrix24.ru/rest/18/r4wnb16z5yyh0bbf/im.message.add', [
                             "DIALOG_ID" => "chat1326",
