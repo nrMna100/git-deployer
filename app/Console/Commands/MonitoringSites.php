@@ -4,6 +4,8 @@ namespace App\Console\Commands;
 
 use App\Helpers\TelegramHelper;
 use App\Models\Site;
+use GuzzleHttp\Client;
+use GuzzleHttp\Exception\TransferException;
 use Illuminate\Console\Command;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
@@ -40,6 +42,7 @@ class MonitoringSites extends Command
         foreach ($sites as $site) {
             if (isset($site->url) && is_string($site->url)) {
 
+                /*
                 try {
                     $response = Http::withOptions(['verify' => false])->timeout(5)->get($site->url);
                     if ($response->failed()) {
@@ -74,8 +77,9 @@ class MonitoringSites extends Command
                         TelegramHelper::sendMessage($site->telegram_id, $telegram_message);
                     }
                 }
+                */
 
-                /*
+
                 $client = new Client();
                 try {
                     $response = $client->request('GET', $site->url, [
@@ -84,13 +88,15 @@ class MonitoringSites extends Command
                     $site->fill([
                         'response_code' => $response->getStatusCode()
                     ])->save();
-                    if ($site->telegram_id) {
-                        $telegram_message = "*Ошибка!*";
-                        $telegram_message .= "\n*Название сайта: *" . TelegramHelper::escapeMarkdownV2($site->name);
-                        $telegram_message .= "\n*Проверяемый URL: *" . TelegramHelper::escapeMarkdownV2($site->url);
-                        $telegram_message .= "\n*Код ответа: *" . TelegramHelper::escapeMarkdownV2($response->getStatusCode());
+                    if ($response->getStatusCode() > 299) {
+                        if ($site->telegram_id) {
+                            $telegram_message = "*Ошибка!*";
+                            $telegram_message .= "\n*Название сайта: *" . TelegramHelper::escapeMarkdownV2($site->name);
+                            $telegram_message .= "\n*Проверяемый URL: *" . TelegramHelper::escapeMarkdownV2($site->url);
+                            $telegram_message .= "\n*Код ответа: *" . TelegramHelper::escapeMarkdownV2($response->getStatusCode());
 
-                        TelegramHelper::sendMessage($site->telegram_id, $telegram_message);
+                            TelegramHelper::sendMessage($site->telegram_id, $telegram_message);
+                        }
                     }
                 } catch (TransferException $e) {
                     Http::post('https://mna100.bitrix24.ru/rest/18/r4wnb16z5yyh0bbf/im.message.add', [
@@ -105,10 +111,10 @@ class MonitoringSites extends Command
                         $telegram_message .= "\nПроверяемый URL: " . TelegramHelper::escapeMarkdownV2($site->url);
                         $telegram_message .= "\nТекст ошибки: " . TelegramHelper::escapeMarkdownV2(explode('response', $e->getMessage())[0]);
 
-                        $response = TelegramHelper::sendMessage($site->telegram_id, $telegram_message);
+                        TelegramHelper::sendMessage($site->telegram_id, $telegram_message);
                     }
                 }
-                */
+
             }
 
             $bar->advance();
