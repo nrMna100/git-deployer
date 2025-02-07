@@ -99,9 +99,15 @@ class MonitoringSites extends Command
                         }
                     }
                 } catch (TransferException $e) {
+                    $site->fill([
+                        'response_code' => $response->getStatusCode()
+                    ])->save();
+
+                    $error_message = explode('response', $e->getMessage())[0];
+
                     Http::post('https://mna100.bitrix24.ru/rest/18/r4wnb16z5yyh0bbf/im.message.add', [
                         "DIALOG_ID" => "chat1326",
-                        "MESSAGE" => $site->name . "\nТекст ошибки: " . explode('response', $e->getMessage())[0],
+                        "MESSAGE" => $site->name . "\nТекст ошибки: " . $error_message,
                         "SYSTEM" => "N",
                         "URL_PREVIEW" => "N"
                     ]);
@@ -109,7 +115,7 @@ class MonitoringSites extends Command
                         $telegram_message = "*Ошибка*";
                         $telegram_message .= "\nНазвание сайта: " . TelegramHelper::escapeMarkdownV2($site->name);
                         $telegram_message .= "\nПроверяемый URL: " . TelegramHelper::escapeMarkdownV2($site->url);
-                        $telegram_message .= "\nТекст ошибки: " . TelegramHelper::escapeMarkdownV2(explode('response', $e->getMessage())[0]);
+                        $telegram_message .= "\nТекст ошибки: " . TelegramHelper::escapeMarkdownV2($error_message);
 
                         TelegramHelper::sendMessage($site->telegram_id, $telegram_message);
                     }
