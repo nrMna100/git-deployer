@@ -19,3 +19,4 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
 Route::post('github/deploy', [GithubDeployController::class, 'process']);
+Route::post('bot', [\App\Http\Controllers\TelegramController::class, 'index']);
