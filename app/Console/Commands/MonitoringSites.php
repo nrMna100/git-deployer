@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Helpers\TelegramHelper;
 use App\Models\Site;
 use GuzzleHttp\Client;
+use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\Exception\TransferException;
 use Illuminate\Console\Command;
 use Illuminate\Http\Client\ConnectionException;
@@ -83,7 +84,7 @@ class MonitoringSites extends Command
                 $client = new Client();
                 try {
                     $response = $client->request('GET', $site->url, [
-                        'timeout' => 5
+                        'timeout' => 10
                     ]);
                     $site->fill([
                         'response_code' => $response->getStatusCode()
