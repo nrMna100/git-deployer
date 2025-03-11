@@ -84,7 +84,7 @@ class MonitoringSites extends Command
                 $client = new Client();
                 try {
                     $response = $client->request('GET', $site->url, [
-                        'timeout' => 10
+                        'timeout' => 15
                     ]);
                     $site->fill([
                         'response_code' => $response->getStatusCode()
