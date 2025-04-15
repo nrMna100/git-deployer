@@ -48,9 +48,8 @@ class GithubDeployController extends Controller
                 chdir($project_path);
             }
 
-            exec('git fetch origin');
             exec('git reset --hard');
-            exec('git pull', $output);
+            exec('git pull --rebase', $output);
 
             $theme_dir = $project_path . '/wp-content/themes/' . $project->template;
 
