@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\TelegramHelper;
 use App\Models\Project;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use ZipArchive;
@@ -78,7 +78,7 @@ class GithubDeployController extends Controller
                     }
                 }
 
-                $this->sendToBitrix24($message, $author, $repository, $branch, $output, $project->develop_domain, $project->domains);
+                $this->sendToTelegram($message, $author, $repository, $branch, $output, $project->develop_domain, $project->domains);
             }
         }
 
@@ -159,6 +159,49 @@ class GithubDeployController extends Controller
                 'MESSAGE' => $text,
                 'SYSTEM' => 'N',
                 'URL_PREVIEW' => 'N'
+            ]);
+        }
+    }
+
+    private function sendToTelegram($message = null, $author = null, $repository = null, $branch = null, $output = null, $dev_link = null, $links = null): void
+    {
+        $text = null;
+
+        if ($repository) {
+            $text .= "*Проект*: `".TelegramHelper::escapeMarkdownV2($repository)."`";
+        }
+        if ($author) {
+            $text .= "\n*Автор*: ".TelegramHelper::escapeMarkdownV2($author);
+        }
+        if ($message) {
+            $text .= "\n*Комментарий*: ".TelegramHelper::escapeMarkdownV2($message);
+        }
+        if ($branch) {
+            $text .= "\n*Ветка*: ".TelegramHelper::escapeMarkdownV2($branch);
+        }
+        if ($output && gettype($output) == 'array') {
+            $text .= "\n*Результат обработки*: ";
+            foreach ($output as $txt) {
+                $text .= "\n ".TelegramHelper::escapeMarkdownV2($txt);
+            }
+        }
+        if ($dev_link) {
+            $text .= "\n[Перейти на домен разработки](" . TelegramHelper::escapeMarkdownV2($dev_link) . ")";
+        }
+        if ($links && gettype($links) == 'array') {
+            foreach ($links as $link) {
+                $text .= "\n[Перейти на боевой домен " . TelegramHelper::escapeMarkdownV2($link['domain']) . "](" . TelegramHelper::escapeMarkdownV2($link['domain']) . ")";
+            }
+        }
+
+        if ($text) {
+            $token = config('services.telegram.leadgets_monitoring_token');
+            Http::post("https://api.telegram.org/bot{$token}/sendMessage", [
+                "chat_id"                   => -1002271658277,
+                "text"                      => $text,
+                "parse_mode"                => "MarkdownV2",
+                "disable_web_page_preview"  => true,
+                "reply_to_message_id"       => 1620
             ]);
         }
     }
