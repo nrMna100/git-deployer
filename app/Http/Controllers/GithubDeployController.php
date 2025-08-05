@@ -24,7 +24,8 @@ class GithubDeployController extends Controller
         $author       = $request->json('head_commit')['author']['name'];
         $message      = $request->json('head_commit')['message'];
         $repository   = $request->json('repository')['name'];
-        $branch       = $request->json('repository')['master_branch'];
+        $ref_arr      = explode('/', $request->json('ref'));
+        $branch       = end($ref_arr);
         $dev_mode     = strtolower(explode(' ', $message)[0]) == 'dev';
         $output       = [];
 
