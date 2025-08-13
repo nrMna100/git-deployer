@@ -98,17 +98,25 @@ class GithubDeployController extends Controller
     private function sendTheme(string $theme, string $url): void
     {
         try {
-            http::post($url, [
+            $response = http::post($url, [
                 'sender' => 'mna100',
                 'theme'  => $theme
             ]);
-        } catch (Exception $e) {
-            $message = "[B]Ошибка при попытке отправить архив с темой[/B]";
-            $message .= "\nСсылка: [B]" . $url . "[/B]";
-            $message .= "\nТема: [B]" . $theme . "[/B]";
-            $message .= "\nТекст ошибки: [B]" . $e->getMessage() . "[/B]";
 
-            $this->sendToBitrix24($message);
+            if ($response->successful() && $response->body() === 'failed') {
+                $message = "*Ошибка при попытке распаковать архив с темой*";
+                $message .= "\nСсылка: {$url}";
+                $message .= "\nТема: {$theme}";
+
+                $this->sendErrorToTelegram($message);
+            }
+        } catch (Exception $e) {
+            $message = "*Ошибка при попытке отправить архив с темой*";
+            $message .= "\nСсылка: {$url}";
+            $message .= "\nТема: {$theme}";
+            $message .= "\nТекст ошибки: " . TelegramHelper::escapeMarkdownV2($e->getMessage());
+
+            $this->sendErrorToTelegram($message);
         }
     }
 
@@ -207,6 +215,18 @@ class GithubDeployController extends Controller
                 "reply_to_message_id"       => 1620
             ]);
         }
+    }
+
+    private function sendErrorToTelegram(string $message): void
+    {
+        $token = config('services.telegram.leadgets_monitoring_token');
+        Http::post("https://api.telegram.org/bot{$token}/sendMessage", [
+            "chat_id"                   => -1002271658277,
+            "text"                      => $message,
+            "parse_mode"                => "MarkdownV2",
+            "disable_web_page_preview"  => true,
+            "reply_to_message_id"       => 1620
+        ]);
     }
 
     /**
