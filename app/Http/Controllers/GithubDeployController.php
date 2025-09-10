@@ -50,9 +50,9 @@ class GithubDeployController extends Controller
             }
 
             exec('git checkout ' . $branch);
-            exec('git pull origin ' . $branch . ' --rebase', $output);
-            // exec('git reset --hard origin/main');
-            // exec('git pull --rebase', $output);
+            //exec('git pull origin ' . $branch . ' --rebase');
+            exec('git reset --hard origin/' . $branch);
+            exec('git pull --rebase', $output);
 
             $theme_dir = $project_path . '/wp-content/themes/' . $project->template;
 
