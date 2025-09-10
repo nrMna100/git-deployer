@@ -32,51 +32,52 @@ class GithubDeployController extends Controller
         $project = Project::where('repository', $repository)->first();
 
         if ($project) {
-            $project_path = storage_path('app/projects/' . $repository);
+            if (in_array($branch, ['main', 'master'])) {
+                $project_path = storage_path('app/projects/' . $repository);
 
-            if (!is_dir($project_path)) {
-                mkdir($project_path, 0777, true);
-                mkdir(storage_path('app/public/projects/' . $repository), 0777, true);
-                chdir($project_path);
-                exec('git init');
-                exec('git config remote.origin.url git@github.com:mna100/' . $repository . '.git');
-                exec('git config remote.origin.fetch +refs/heads/*:refs/remotes/origin/*');
-                exec('git config branch.master.remote origin');
-                exec('git config branch.master.merge refs/heads/' . $branch);
-                exec('git config user.email isvsergeev@ya.ru');
-                exec('git config user.name isvsergeev');
-            } else {
-                chdir($project_path);
-            }
-
-            exec('git fetch origin main');
-            exec('git reset --hard origin/main');
-            exec('git pull --rebase', $output);
-
-            $theme_dir = $project_path . '/wp-content/themes/' . $project->template;
-
-            if (is_dir($theme_dir)) {
-                chdir($theme_dir);
-
-                $theme_zip = storage_path('app/public/projects/' . $repository . '/theme.zip');
-                if (file_exists($theme_zip)) {
-                    unlink($theme_zip);
+                if (!is_dir($project_path)) {
+                    mkdir($project_path, 0777, true);
+                    mkdir(storage_path('app/public/projects/' . $repository), 0777, true);
+                    chdir($project_path);
+                    exec('git init');
+                    exec('git config remote.origin.url git@github.com:mna100/' . $repository . '.git');
+                    exec('git config remote.origin.fetch +refs/heads/*:refs/remotes/origin/*');
+                    exec('git config branch.master.remote origin');
+                    exec('git config branch.master.merge refs/heads/' . $branch);
+                    exec('git config user.email isvsergeev@ya.ru');
+                    exec('git config user.name isvsergeev');
+                } else {
+                    chdir($project_path);
                 }
 
-                $theme_zip = $this->zipTheme($theme_dir, $theme_zip);
+                exec('git checkout ' . $branch);
+                exec('git pull origin ' . $branch . ' --rebase', $output);
+                // exec('git reset --hard origin/main');
+                // exec('git pull --rebase', $output);
 
-                if ($theme_zip) {
-                    $theme_link = 'https://dev.leadgets.ru/storage/projects/' . $repository . '/theme.zip';
+                $theme_dir = $project_path . '/wp-content/themes/' . $project->template;
 
-                    if (in_array($branch, ['main', 'master'])) {
+                if (is_dir($theme_dir)) {
+                    chdir($theme_dir);
+
+                    $theme_zip = storage_path('app/public/projects/' . $repository . '/theme.zip');
+                    if (file_exists($theme_zip)) {
+                        unlink($theme_zip);
+                    }
+
+                    $theme_zip = $this->zipTheme($theme_dir, $theme_zip);
+
+                    if ($theme_zip) {
+                        $theme_link = 'https://dev.leadgets.ru/storage/projects/' . $repository . '/theme.zip';
+
+                        if ($project->develop_domain) {
+                            $this->sendTheme($theme_link, $project->develop_domain . '/wp-content/themes/' . $project->template . '/inc/theme_updater.php');
+                        }
+
                         if ($project->domains && !$dev_mode) {
                             foreach ($project->domains as $domain) {
                                 $this->sendTheme($theme_link, $domain['domain'] . '/wp-content/themes/' . $project->template . '/inc/theme_updater.php');
                             }
-                        }
-                    } else {
-                        if ($project->develop_domain) {
-                            $this->sendTheme($theme_link, $project->develop_domain . '/wp-content/themes/' . $project->template . '/inc/theme_updater.php');
                         }
                     }
                 }
