@@ -83,7 +83,7 @@ class GithubDeployController extends Controller
                         }
                     }
                     if ($project->develop_domain) {
-                        Log::info('Отправка шаблона на домен ' . $project->develop_domain);
+                        Log::info('Отправка шаблона на домен ' . $project->develop_domain . '/wp-content/themes/' . $project->template . '/inc/theme_updater.php');
                         $this->sendTheme($theme_link, $project->develop_domain . '/wp-content/themes/' . $project->template . '/inc/theme_updater.php');
                     }
                 }
