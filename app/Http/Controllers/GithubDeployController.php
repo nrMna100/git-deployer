@@ -80,10 +80,9 @@ class GithubDeployController extends Controller
                                 $this->sendTheme($theme_link, $domain['domain'] . '/wp-content/themes/' . $project->template . '/inc/theme_updater.php');
                             }
                         }
-                    } else {
-                        if ($project->develop_domain) {
-                            $this->sendTheme($theme_link, $project->develop_domain . '/wp-content/themes/' . $project->template . '/inc/theme_updater.php');
-                        }
+                    }
+                    if ($project->develop_domain) {
+                        $this->sendTheme($theme_link, $project->develop_domain . '/wp-content/themes/' . $project->template . '/inc/theme_updater.php');
                     }
                 }
             }
