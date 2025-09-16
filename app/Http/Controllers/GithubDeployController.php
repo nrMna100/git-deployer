@@ -21,6 +21,7 @@ class GithubDeployController extends Controller
      */
     public function process(Request $request): mixed
     {
+        $gitea         = $request->has('compare_url') && str_contains($request->get('compare_url'), 'gitea');
         $author       = $request->json('head_commit')['author']['name'];
         $message      = $request->json('head_commit')['message'];
         $repository   = $request->json('repository')['name'];
@@ -39,7 +40,11 @@ class GithubDeployController extends Controller
                 mkdir(storage_path('app/public/projects/' . $repository), 0777, true);
                 chdir($project_path);
                 exec('git init');
-                exec('git config remote.origin.url git@github.com:mna100/' . $repository . '.git');
+                if ($gitea) {
+                    exec('git config remote.origin.url git@gitea.home.2-bit.ru:Kadema/' . $repository . '.git');
+                } else {
+                    exec('git config remote.origin.url git@github.com:mna100/' . $repository . '.git');
+                }
                 exec('git config remote.origin.fetch +refs/heads/*:refs/remotes/origin/*');
                 exec('git config branch.master.remote origin');
                 exec('git config branch.master.merge refs/heads/' . $branch);
