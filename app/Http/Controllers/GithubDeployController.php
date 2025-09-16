@@ -7,6 +7,7 @@ use App\Models\Project;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use ZipArchive;
@@ -75,13 +76,14 @@ class GithubDeployController extends Controller
                     $theme_link = 'https://dev.leadgets.ru/storage/projects/' . $repository . '/theme.zip';
 
                     if (in_array($branch, ['main', 'master'])) {
-                        if ($project->domains && !$dev_mode) {
+                        if ($project->domains) {
                             foreach ($project->domains as $domain) {
                                 $this->sendTheme($theme_link, $domain['domain'] . '/wp-content/themes/' . $project->template . '/inc/theme_updater.php');
                             }
                         }
                     }
                     if ($project->develop_domain) {
+                        Log::info('Отправка шаблона на домен ' . $project->develop_domain);
                         $this->sendTheme($theme_link, $project->develop_domain . '/wp-content/themes/' . $project->template . '/inc/theme_updater.php');
                     }
                 }
@@ -106,6 +108,10 @@ class GithubDeployController extends Controller
             $response = http::post($url, [
                 'sender' => 'mna100',
                 'theme'  => $theme
+            ]);
+
+            Log::debug('Ответ сервера после доставки темы', [
+                'response' => $response->body()
             ]);
 
             if ($response->successful() && $response->body() === 'failed') {
