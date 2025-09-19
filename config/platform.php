@@ -99,7 +99,7 @@ return [
      |
      */
 
-    'index' => 'platform.monitoring',
+    'index' => 'platform.project.list',
 
     /*
      |--------------------------------------------------------------------------

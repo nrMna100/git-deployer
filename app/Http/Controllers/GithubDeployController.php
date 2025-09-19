@@ -83,7 +83,6 @@ class GithubDeployController extends Controller
                         }
                     }
                     if ($project->develop_domain) {
-                        Log::info('Отправка шаблона на домен ' . $project->develop_domain . '/wp-content/themes/' . $project->template . '/inc/theme_updater.php');
                         $this->sendTheme($theme_link, $project->develop_domain . '/wp-content/themes/' . $project->template . '/inc/theme_updater.php');
                     }
                 }
@@ -108,10 +107,6 @@ class GithubDeployController extends Controller
             $response = http::post($url, [
                 'sender' => 'mna100',
                 'theme'  => $theme
-            ]);
-
-            Log::debug('Ответ сервера после доставки темы', [
-                'response' => $response->body()
             ]);
 
             if ($response->successful() && $response->body() === 'failed') {
@@ -217,7 +212,7 @@ class GithubDeployController extends Controller
         }
 
         if ($text) {
-            $token = config('services.telegram.leadgets_monitoring_token');
+            $token = config('services.telegram.token');
             Http::post("https://api.telegram.org/bot{$token}/sendMessage", [
                 "chat_id"                   => -1002904531600,
                 "text"                      => $text,
@@ -230,7 +225,7 @@ class GithubDeployController extends Controller
 
     private function sendErrorToTelegram(string $message): void
     {
-        $token = config('services.telegram.leadgets_monitoring_token');
+        $token = config('services.telegram.token');
         Http::post("https://api.telegram.org/bot{$token}/sendMessage", [
             "chat_id"                   => -1002904531600,
             "text"                      => $message,
