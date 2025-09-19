@@ -18,7 +18,7 @@
         public function query(): iterable
         {
             return [
-                'projects' => Project::defaultSort('repository')->paginate()
+                'projects' => Project::defaultSort('repository')->get()
             ];
         }
 
