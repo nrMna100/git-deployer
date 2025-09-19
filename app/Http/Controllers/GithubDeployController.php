@@ -219,11 +219,11 @@ class GithubDeployController extends Controller
         if ($text) {
             $token = config('services.telegram.leadgets_monitoring_token');
             Http::post("https://api.telegram.org/bot{$token}/sendMessage", [
-                "chat_id"                   => -1002271658277,
+                "chat_id"                   => -1002904531600,
                 "text"                      => $text,
                 "parse_mode"                => "MarkdownV2",
                 "disable_web_page_preview"  => true,
-                "reply_to_message_id"       => 1620
+                //"reply_to_message_id"       => 1620
             ]);
         }
     }
@@ -232,11 +232,11 @@ class GithubDeployController extends Controller
     {
         $token = config('services.telegram.leadgets_monitoring_token');
         Http::post("https://api.telegram.org/bot{$token}/sendMessage", [
-            "chat_id"                   => -1002271658277,
+            "chat_id"                   => -1002904531600,
             "text"                      => $message,
             "parse_mode"                => "MarkdownV2",
             "disable_web_page_preview"  => true,
-            "reply_to_message_id"       => 1620
+            //"reply_to_message_id"       => 1620
         ]);
     }
 
