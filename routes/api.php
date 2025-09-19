@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\GithubDeployController;
+use App\Http\Controllers\TelegramController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -19,4 +20,4 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
 Route::post('github/deploy', [GithubDeployController::class, 'process']);
-Route::post('bot', [\App\Http\Controllers\TelegramController::class, 'index']);
+Route::post('bot', [TelegramController::class, 'index']);

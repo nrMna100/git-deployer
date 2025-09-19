@@ -71,7 +71,7 @@
          */
         public static function sendMessage(string $telegram_chat_id, string $message = ''): array
         {
-            $token = config('services.telegram.leadgets_monitoring_token');
+            $token = config('services.telegram.token');
             $response = Http::post("https://api.telegram.org/bot{$token}/sendMessage", [
                 "chat_id"                   => $telegram_chat_id,
                 "text"                      => $message,

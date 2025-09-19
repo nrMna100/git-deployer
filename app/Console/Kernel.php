@@ -12,7 +12,6 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
-        $schedule->command('app:monitoring-sites')->everyFiveMinutes();
         $schedule->command('app:send-pull-requests')->everyMinute();
     }
 

@@ -8,72 +8,52 @@ use Illuminate\Support\Facades\Http;
 
 class TelegramController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): \Illuminate\Http\JsonResponse
     {
-        $tg_helper = new TelegramHelper();
+        $update = $request->all();
+
+        if (isset($update['message']['text'])) {
+            $message = $update['message'];
+            $text = trim($message['text']);
+            $chatId = $message['chat']['id'];
+            $chatType = $message['chat']['type'];
+
+            if (str_starts_with($text, '/getgroupinfo')) {
+                // Проверяем, что сообщение пришло из группы/супергруппы
+                if ($chatType === 'group' || $chatType === 'supergroup') {
+                    $this->handleGroupInfo($chatId, $message);
+                } else {
+                    // Если команда отправлена не из группы
+                    TelegramHelper::sendMessage($chatId, '❌ Эта команда работает только в группах!');
+                }
+            }
+        }
 
         return response()->json([
-            'status' => 'Ok',
+            'status' => 'ok',
         ]);
     }
 
-    private function escapeMarkdownV2(string $string = ''): string
+    private function handleGroupInfo($chatId, $message): void
     {
-        return str_replace(
-            [
-                '_',
-                '*',
-                '[',
-                ']',
-                '(',
-                ')',
-                '~',
-                '`',
-                '>',
-                '#',
-                '+',
-                '-',
-                '=',
-                '|',
-                '{',
-                '}',
-                '.',
-                '!'
-            ],
-            [
-                '\_',
-                '\*',
-                '\[',
-                '\]',
-                '\(',
-                '\)',
-                '\~',
-                '\`',
-                '\>',
-                '\#',
-                '\+',
-                '\-',
-                '\=',
-                '\|',
-                '\{',
-                '\}',
-                '\.',
-                '\!'
-            ],
-            $string
-        );
-    }
+        $groupId = $chatId;
+        $groupTitle = $message['chat']['title'] ?? 'Без названия';
 
-    private function sendMessage(string $telegram_chat_id, string $message = ''): array
-    {
-        $token = '8038164649:AAGtebMGMcr8qLHiVLMoFt6GH7rFIfwr7Zo';
-        $response = Http::post("https://api.telegram.org/bot{$token}/sendMessage", [
-            "chat_id"                   => $telegram_chat_id,
-            "text"                      => $message,
-            "parse_mode"                => "MarkdownV2",
-            "disable_web_page_preview"  => true
-        ]);
+        // Получаем ID топика (если есть)
+        $topicId = $message['message_thread_id'] ?? null;
 
-        return $response->json();
+        // Формируем информацию о группе
+        $responseText =  "📋 Информация о группе:\n";
+        $responseText .= "🆔 ID группы: `" . $groupId . "`\n";
+        $responseText .= "📛 Название: " . $groupTitle . "\n";
+        $responseText .= "👥 Тип: " . $message['chat']['type'] . "\n";
+
+        if ($topicId) {
+            $responseText .= "💬 ID топика: `" . $topicId . "`\n";
+        } else {
+            $responseText .= "💬 Топик: основная беседа\n";
+        }
+
+        TelegramHelper::sendMessage($chatId, $responseText);
     }
 }

@@ -32,7 +32,7 @@ return [
     ],
 
     'telegram' => [
-        'leadgets_monitoring_token' => env('LEADGETS_MONITORING_TOKEN')
+        'token' => env('LEADGETS_MONITORING_TOKEN')
     ]
 
 ];

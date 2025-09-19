@@ -34,11 +34,6 @@ class PlatformProvider extends OrchidServiceProvider
     public function menu(): array
     {
         return [
-            Menu::make( 'Мониторинг сайтов')
-                ->icon('bs.activity')
-                ->title('Navigation')
-                ->route('platform.monitoring'),
-
             Menu::make('Проекты')
                 ->icon('bs.git')
                 ->route('platform.project.list')
