@@ -37,7 +37,7 @@ class TelegramController extends Controller
     private function handleGroupInfo($chatId, $message): void
     {
         $groupId = $chatId;
-        $groupTitle = $message['chat']['title'] ?? 'Без названия';
+        $groupTitle = isset($message['chat']['title']) ? TelegramHelper::escapeMarkdownV2($message['chat']['title']) : 'Без названия';
 
         // Получаем ID топика (если есть)
         $topicId = $message['message_thread_id'] ?? null;
