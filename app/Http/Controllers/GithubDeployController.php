@@ -42,7 +42,7 @@ class GithubDeployController extends Controller
                 chdir($project_path);
                 exec('git init');
                 if ($gitea) {
-                    exec('git config remote.origin.url git@gitea.home.2-bit.ru:Kadema/' . $repository . '.git');
+                    exec('git config remote.origin.url git@gitea.leadgets.ru:kadema/' . $repository . '.git');
                 } else {
                     exec('git config remote.origin.url git@github.com:mna100/' . $repository . '.git');
                 }
@@ -51,6 +51,7 @@ class GithubDeployController extends Controller
                 exec('git config branch.master.merge refs/heads/' . $branch);
                 exec('git config user.email isvsergeev@ya.ru');
                 exec('git config user.name isvsergeev');
+                exec('git config pull.rebase true');
             } else {
                 chdir($project_path);
             }
