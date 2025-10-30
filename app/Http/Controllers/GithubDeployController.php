@@ -22,13 +22,12 @@ class GithubDeployController extends Controller
      */
     public function process(Request $request): mixed
     {
-        $gitea         = $request->has('compare_url') && str_contains($request->get('compare_url'), 'gitea');
+        $gitea        = $request->has('compare_url') && str_contains($request->get('compare_url'), 'gitea');
         $author       = $request->json('head_commit')['author']['name'];
         $message      = $request->json('head_commit')['message'];
         $repository   = $request->json('repository')['name'];
         $ref_arr      = explode('/', $request->json('ref'));
         $branch       = end($ref_arr);
-        $dev_mode     = strtolower(explode(' ', $message)[0]) == 'dev';
         $output       = [];
 
         $project = Project::where('repository', $repository)->first();
