@@ -207,7 +207,9 @@ class GithubDeployController extends Controller
         }
         if ($links && gettype($links) == 'array') {
             foreach ($links as $link) {
-                $text .= "\n[Перейти на боевой домен " . TelegramHelper::escapeMarkdownV2($link['domain']) . "](" . TelegramHelper::escapeMarkdownV2($link['domain']) . ")";
+                if (isset($link['domain'])) {
+                    $text .= "\n[Перейти на боевой домен " . TelegramHelper::escapeMarkdownV2($link['domain']) . "](" . TelegramHelper::escapeMarkdownV2($link['domain']) . ")";
+                }
             }
         }
 
