@@ -38,7 +38,7 @@ class SendPullRequests extends Command
 
             if ($project->develop_domain) {
                 try {
-                    $response = Http::timeout(10)->withoutVerifying()->get($project->develop_domain, [
+                    $response = Http::timeout(10)->get($project->develop_domain, [
                         'secret_key' => $project->git_secret
                     ]);
                     $this->handleResponse($response, $project->develop_domain);
