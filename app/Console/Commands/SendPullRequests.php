@@ -95,8 +95,8 @@ class SendPullRequests extends Command
 
         // Обработка ошибок
         if ($statusCode >= 400 && $statusCode < 600) {
-            $message = "Ошибка отправки запроса на деплой на домен {$domain}";
-            $message .= "Код ответа: {$statusCode}";
+            $message = "Ошибка отправки запроса на деплой на домен " . TelegramHelper::escapeMarkdownV2($domain);
+            $message .= "\nКод ответа: " . TelegramHelper::escapeMarkdownV2($statusCode);
         }
 
         if ($message) {
