@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Helpers\TelegramHelper;
 use App\Models\Project;
 use Exception;
 use Illuminate\Console\Command;
@@ -43,15 +44,15 @@ class SendPullRequests extends Command
                     $this->handleResponse($response, $project->develop_domain);
 
                 } catch (ConnectionException $e) {
-                    $message = "Ошибка отправки запроса на деплой на домен {$project->develop_domain}";
-                    $message .= "Превышен таймаут подключения";
-                    $message .= "Текст ошибки: {$e->getMessage()}";
+                    $message = "Ошибка отправки запроса на деплой на домен " . TelegramHelper::escapeMarkdownV2($project->develop_domain);
+                    $message .= "\nПревышен таймаут подключения";
+                    $message .= "\nТекст ошибки: "  . TelegramHelper::escapeMarkdownV2($e->getMessage());
 
                     $this->sendErrorToTelegram($message);
                 } catch (Exception $e) {
-                    $message = "Ошибка отправки запроса на деплой на домен {$project->develop_domain}";
-                    $message .= "Ошибка подключения";
-                    $message .= "Текст ошибки: {$e->getMessage()}";
+                    $message = "Ошибка отправки запроса на деплой на домен " . TelegramHelper::escapeMarkdownV2($project->develop_domain);
+                    $message .= "\nОшибка подключения";
+                    $message .= "\nТекст ошибки: " . TelegramHelper::escapeMarkdownV2($e->getMessage());
 
                     $this->sendErrorToTelegram($message);
                 }
@@ -66,15 +67,15 @@ class SendPullRequests extends Command
 
                             $this->handleResponse($response, $domain['domain']);
                         } catch (ConnectionException $e) {
-                            $message = "Ошибка отправки запроса на деплой на домен {$project->develop_domain}";
-                            $message .= "Превышен таймаут подключения";
-                            $message .= "Текст ошибки: {$e->getMessage()}";
+                            $message = "Ошибка отправки запроса на деплой на домен  " . TelegramHelper::escapeMarkdownV2($project->develop_domain);
+                            $message .= "\nПревышен таймаут подключения";
+                            $message .= "\nТекст ошибки: " . TelegramHelper::escapeMarkdownV2($e->getMessage());
 
                             $this->sendErrorToTelegram($message);
                         } catch (Exception $e) {
-                            $message = "Ошибка отправки запроса на деплой на домен {$project->develop_domain}";
-                            $message .= "Ошибка подключения";
-                            $message .= "Текст ошибки: {$e->getMessage()}";
+                            $message = "Ошибка отправки запроса на деплой на домен " . TelegramHelper::escapeMarkdownV2($project->develop_domain);
+                            $message .= "\nОшибка подключения";
+                            $message .= "\nТекст ошибки: " . TelegramHelper::escapeMarkdownV2($e->getMessage());
 
                             $this->sendErrorToTelegram($message);
                         }
