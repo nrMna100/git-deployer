@@ -87,13 +87,6 @@
                             ])
                             ->empty('Wordpress', 'wordpress')
                             ->title('CMS'),
-                        Select::make('project.git_store')
-                            ->options([
-                                'github' => 'Github',
-                                'gitlab' => 'Gitlab',
-                            ])
-                            ->empty('Github', 'github')
-                            ->title('Хостинг кода проекта'),
                         Input::make('project.git_secret')
                             ->type('text')
                             ->title('Секретный ключ для запроса'),

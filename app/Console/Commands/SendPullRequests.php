@@ -3,8 +3,10 @@
 namespace App\Console\Commands;
 
 use App\Models\Project;
+use Exception;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Http\Client\ConnectionException;
 
 class SendPullRequests extends Command
 {
@@ -28,36 +30,53 @@ class SendPullRequests extends Command
     public function handle()
     {
         $projects = Project::where('cms', 'bitrix')
-            ->where('git_store', 'gitlab')
             ->get();
 
         foreach ($projects as $project) {
             $response = null;
 
-            if ($project->develop_domain && $project->git_pull_url) {
-                $response = http::withoutVerifying()->get($project->develop_domain, [
-                    'secret_key' => $project->git_secret
-                ]);
-                if ($response->json('status')) {
-                    $this->send_message_to_bitrix24(
-                        $project->develop_domain,
-                        $response->json('status'),
-                        $response->json('message')
-                    );
+            if ($project->develop_domain) {
+                try {
+                    $response = Http::timeout(10)->withoutVerifying()->get($project->develop_domain, [
+                        'secret_key' => $project->git_secret
+                    ]);
+                    $this->handleResponse($response, $project->develop_domain);
+
+                } catch (ConnectionException $e) {
+                    $message = "Ошибка отправки запроса на деплой на домен {$project->develop_domain}";
+                    $message .= "Превышен таймаут подключения";
+                    $message .= "Текст ошибки: {$e->getMessage()}";
+
+                    $this->sendErrorToTelegram($message);
+                } catch (Exception $e) {
+                    $message = "Ошибка отправки запроса на деплой на домен {$project->develop_domain}";
+                    $message .= "Ошибка подключения";
+                    $message .= "Текст ошибки: {$e->getMessage()}";
+
+                    $this->sendErrorToTelegram($message);
                 }
             }
             if ($project->domains) {
                 foreach ($project->domains as $domain) {
                     if (isset($domain['domain']) && $domain['domain']) {
-                        $response = http::withoutVerifying()->get($domain['domain'], [
-                            'secret_key' => $project->git_secret
-                        ]);
-                        if ($response->json('status')) {
-                            $this->send_message_to_bitrix24(
-                                $domain['domain'],
-                                $response->json('status'),
-                                $response->json('message')
-                            );
+                        try {
+                            $response = Http::timeout(10)->withoutVerifying()->get($domain['domain'], [
+                                'secret_key' => $project->git_secret
+                            ]);
+
+                            $this->handleResponse($response, $domain['domain']);
+                        } catch (ConnectionException $e) {
+                            $message = "Ошибка отправки запроса на деплой на домен {$project->develop_domain}";
+                            $message .= "Превышен таймаут подключения";
+                            $message .= "Текст ошибки: {$e->getMessage()}";
+
+                            $this->sendErrorToTelegram($message);
+                        } catch (Exception $e) {
+                            $message = "Ошибка отправки запроса на деплой на домен {$project->develop_domain}";
+                            $message .= "Ошибка подключения";
+                            $message .= "Текст ошибки: {$e->getMessage()}";
+
+                            $this->sendErrorToTelegram($message);
                         }
                     }
                 }
@@ -66,24 +85,32 @@ class SendPullRequests extends Command
     }
 
     /**
-     * @param string $domain
-     * @param string $status
-     * @param string|array|null $text
-     * @return void
+     * Обработка ответа от сервера
      */
-    private function send_message_to_bitrix24(string $domain, string $status, string|array $text = null):void {
-        $message = "Домен: {$domain}.";
-        $message .= "\nСтатус деплоя: {$status}.";
-        if ($text) {
-            if (is_array($text)) $text = implode("\n", $text);
-            $message .= "\nТекст: \n{$text}";
+    private function handleResponse($response, $domain): void
+    {
+        $statusCode = $response->status();
+        $message = null;
+
+        // Обработка ошибок
+        if ($statusCode >= 400 && $statusCode < 600) {
+            $message = "Ошибка отправки запроса на деплой на домен {$domain}";
+            $message .= "Код ответа: {$statusCode}";
         }
 
-        Http::post('https://mna100.bitrix24.ru/rest/18/r4wnb16z5yyh0bbf/im.message.add', [
-            "DIALOG_ID"   => "chat356",
-            "MESSAGE"     => $message,
-            "SYSTEM"      => "N",
-            "URL_PREVIEW" => "N"
+        if ($message) {
+            $this->sendErrorToTelegram($message);
+        }
+    }
+
+    private function sendErrorToTelegram(string $message): void
+    {
+        $token = config('services.telegram.token');
+        Http::post("https://api.telegram.org/bot{$token}/sendMessage", [
+            "chat_id"                   => -1002904531600,
+            "text"                      => $message,
+            "parse_mode"                => "MarkdownV2",
+            "disable_web_page_preview"  => true
         ]);
     }
 }
