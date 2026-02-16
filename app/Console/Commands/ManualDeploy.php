@@ -77,7 +77,7 @@ class ManualDeploy extends Command
                     $theme_zip = $this->zipTheme($theme_dir, $theme_zip);
 
                     if ($theme_zip) {
-                        $theme_link = 'https://dev.leadgets.ru/storage/projects/' . $repository . '/theme.zip';
+                        $theme_link = 'https://git.mna100.ru/storage/projects/' . $repository . '/theme.zip';
 
                         if (in_array($branch, ['main', 'master'])) {
                             if ($project->domains) {
